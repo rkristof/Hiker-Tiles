@@ -215,8 +215,9 @@ runs:
         BBOX: ${{ steps.combine.outputs.bbox }}
       run: |
         python3 .hiker-routes/inject_metadata.py \
-          routes-meta.json places-meta.json "${COUNTRY}-hiking.mbtiles" "$VERSION" "${COUNTRY}-base.mbtiles" "$BBOX"
+          routes-meta.json route-groups-meta.json places-meta.json "${COUNTRY}-hiking.mbtiles" "$VERSION" "${COUNTRY}-base.mbtiles" "$BBOX"
         rm routes-meta.json
+        rm route-groups-meta.json
         rm places-meta.json
 
     - name: Generate and embed OSMC symbol images
