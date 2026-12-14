@@ -58,9 +58,18 @@ runs:
             exit 1
           fi
           extract="osm-extracts/extract-${index}.osm.pbf"
-          wget -q \
-            "https://download.geofabrik.de/${URL_PATH}-latest.osm.pbf" \
-            -O "$extract"
+          # Geofabrik often drops or refuses connections from shared CI IPs
+          for attempt in 1 2 3 4 5; do
+            wget -nv --retry-connrefused \
+              "https://download.geofabrik.de/${URL_PATH}-latest.osm.pbf" \
+              -O "$extract" && break
+            if (( attempt == 5 )); then
+              echo "::error::Download of ${URL_PATH} failed after ${attempt} attempts"
+              exit 1
+            fi
+            echo "::warning::Download of ${URL_PATH} failed (attempt ${attempt}), retrying in 60s"
+            sleep 60
+          done
           echo "Downloaded ${URL_PATH}: $(du -sh "$extract" | cut -f1)"
           ((index += 1))
         done <<< "$DOWNLOAD_PATHS"
